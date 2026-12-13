@@ -1,0 +1,86 @@
+{
+ "ckpt": "checkpoints/A3_aug",
+ "constrained": false,
+ "int8": false,
+ "beams": 5,
+ "device": "cuda",
+ "cfg": {
+  "vocab": "char",
+  "input": "pad",
+  "aug": true,
+  "lora": false,
+  "base": "microsoft/trocr-small-printed",
+  "params_total": 28825088,
+  "params_trainable": 28825088,
+  "train_time_s": 212.35116696357727,
+  "train_steps": 800,
+  "seed": 42,
+  "peak_mem_gb": 4.234505653381348
+ },
+ "subsets": {
+  "clean": {
+   "n": 1000,
+   "acc": 99.4,
+   "cer": 0.0800533689126084,
+   "acc_ci95": [
+    98.9,
+    99.8
+   ]
+  },
+  "blur": {
+   "n": 1000,
+   "acc": 99.6,
+   "cer": 0.0533689126084056,
+   "acc_ci95": [
+    99.2,
+    99.9
+   ]
+  },
+  "lowres": {
+   "n": 1000,
+   "acc": 97.9,
+   "cer": 0.2935290193462308,
+   "acc_ci95": [
+    96.9,
+    98.8
+   ]
+  },
+  "night": {
+   "n": 1000,
+   "acc": 83.4,
+   "cer": 2.535023348899266,
+   "acc_ci95": [
+    81.2,
+    85.8
+   ]
+  },
+  "oblique": {
+   "n": 1000,
+   "acc": 75.5,
+   "cer": 3.7758505670446967,
+   "acc_ci95": [
+    72.8,
+    78.1
+   ]
+  },
+  "jpeg": {
+   "n": 1000,
+   "acc": 99.5,
+   "cer": 0.066711140760507,
+   "acc_ci95": [
+    99.0,
+    99.8
+   ]
+  }
+ },
+ "params_total": 28825088,
+ "size_mb": 110.0979413986206,
+ "degraded_mean_acc": 91.17999999999999,
+ "robustness_drop": 8.220000000000013,
+ "speed": {
+  "cuda": {
+   "ms_per_plate": 52.870649999995294,
+   "fps": 18.914085603261714
+  }
+ }
+}
