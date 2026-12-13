@@ -1,0 +1,16 @@
+data/
+checkpoints/
+logs/
+examples/
+weights/*.pt
+__pycache__/
+*.pyc
+paper/**/*.aux
+paper/**/*.log
+paper/**/*.out
+paper/**/*.bbl
+paper/**/*.blg
+paper/**/*.spl
+paper/**/*.fls
+paper/**/*.fdb_latexmk
+.venv/

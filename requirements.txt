@@ -1,0 +1,12 @@
+transformers==4.49.0
+peft>=0.13
+datasets>=2.19
+sentencepiece
+tokenizers
+opencv-python
+pillow
+numpy
+matplotlib
+python-docx
+gradio>=4.44,<6
+ultralytics  # isteğe bağlı: YOLO plaka tespiti

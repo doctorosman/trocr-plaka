@@ -1,0 +1,67 @@
+{
+ "dataset": "Teklia/IAM-line test",
+ "n": 2915,
+ "beams": 4,
+ "models": {
+  "small": {
+   "paper_cer": 4.22,
+   "cer": 5.99371094216455,
+   "ms_per_line": 20.505358353343745,
+   "device": "cuda",
+   "params": 61596672,
+   "examples": [
+    {
+     "ref": "assuredness \" Bella Bella Marie \" ( Parlophone ) , a lively song that changes tempo mid-way .",
+     "pred": "assuredness . \" Bella Bella Marie \" ( Christophe ) , a lively song that changes tempo mid-way ."
+    },
+    {
+     "ref": "I don't think he will storm the charts with this one , but it 's a good start .",
+     "pred": "I don't think he will storm the charts with this one , but it's a good start ."
+    },
+    {
+     "ref": "CHRIS CHARLES , 39 , who lives in Stockton-on-Tees , is an accountant .",
+     "pred": "CHRISTS CHARLES , 39 , who lives in Stockton - on - Tees , is an accountant ."
+    },
+    {
+     "ref": "Become a success with a disc and hey presto ! You 're a star ... . Rolly sings with",
+     "pred": "become a success with a disc and key pesto ! You're a star . . Rolly sings with"
+    },
+    {
+     "ref": "Tolch , as he is known in Tin Pan Alley , likes songs with a month in the title . He wrote",
+     "pred": "Idlch , as he is known in Tin Pan Alley , lives songs with a month in the title . He wrote"
+    },
+    {
+     "ref": "\" My September Love , \" the big David Whitfield hit of 1956 .",
+     "pred": "Mr September Love \" , the big David Whitfield hit of 1956"
+    },
+    {
+     "ref": "He is also a director of a couple of garages . And he finds time as well to be a lyric",
+     "pred": "He is also a director of a couple of garages . And he finds time as well to be a lyric"
+    },
+    {
+     "ref": "writer . He writes with Tolchard Evans , composer of \" Lady of Spain \" and other big hits .",
+     "pred": "writer . He writes with Tolchard Evans , composer of \" Lady of Spain \" and other big hits ."
+    },
+    {
+     "ref": "The numbers include \" Scotland the Brave , \" \" Men of Harlech , \"",
+     "pred": "The numbers include \" Scotland the Brave , \" \" Men of Harlem , \""
+    },
+    {
+     "ref": "Fay Compton stars in \" No Hiding Place \" (I T V , 9.35 p.m. ) .",
+     "pred": "Gay Compton stars in \" No Hiding , Place \" LIT V , 9. 35 p m.D."
+    }
+   ]
+  }
+ },
+ "int8": {
+  "model": "small",
+  "n": 200,
+  "beams": 1,
+  "cer_fp32_cpu": 6.645898234683282,
+  "cer_int8_cpu": 20.04153686396677,
+  "ms_fp32_cpu": 205.16733700000034,
+  "ms_int8_cpu": 99.11469799999622,
+  "size_mb_fp32": 235.10679149627686,
+  "size_mb_int8": 108.00490093231201
+ }
+}
