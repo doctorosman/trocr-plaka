@@ -1,0 +1,19 @@
+\footnotesize
+\begin{tabular}{p{4.7cm}>{\centering\arraybackslash}p{2.1cm}>{\centering\arraybackslash}p{2.7cm}>{\centering\arraybackslash}p{2.7cm}}
+\toprule
+\textbf{Ölçüt} & \textbf{Makalenin sonucu} & \textbf{Bizim tekrarladığımız sonuç} & \textbf{Geliştirilmiş yöntemin sonucu} \\
+\midrule
+IAM CER (\%) $\downarrow$, TrOCR-Small & 4.22 & 5.99 & -- \\
+IAM CER (\%) $\downarrow$, TrOCR-Base & 3.42 & -- & -- \\
+IAM CER (\%) $\downarrow$, Small, CPU, 200 satır, ışın=1 & -- & 6.65 & 20.04 \\
+IAM ms/satır $\downarrow$, CPU & -- & 205.2 & 99.1 \\
+Model boyutu (MB) $\downarrow$ & -- & 235 & 108 \\
+Plaka doğruluğu (\%) $\uparrow$, temiz & makalede yok & 99.60 & 99.10 \\
+Plaka CER (\%) $\downarrow$, temiz & makalede yok & 0.05 & 0.12 \\
+Plaka doğruluğu (\%) $\uparrow$, bozulmuş ort. & makalede yok & 71.14 & 79.14 \\
+Dayanıklılık düşüşü (puan) $\downarrow$ & makalede yok & 28.46 & 19.96 \\
+CPU ms/plaka $\downarrow$ (INT8: son sütunda parantez içinde) & makalede yok & 284.4 & 276.9 (127.6) \\
+GPU ms/plaka $\downarrow$ & makalede yok & 42.9 & 51.9 \\
+Eğitilen parametre (M) $\downarrow$ & makalede yok & 61.60 & 0.52 \\
+\bottomrule
+\end{tabular}

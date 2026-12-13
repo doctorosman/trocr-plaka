@@ -1,0 +1,19 @@
+\footnotesize
+\begin{tabular}{p{4.7cm}>{\centering\arraybackslash}p{2.1cm}>{\centering\arraybackslash}p{2.7cm}>{\centering\arraybackslash}p{2.7cm}}
+\toprule
+\textbf{Metric} & \textbf{Paper result} & \textbf{Our reproduction} & \textbf{Improved method} \\
+\midrule
+IAM CER (\%) $\downarrow$, TrOCR-Small & 4.22 & 5.99 & -- \\
+IAM CER (\%) $\downarrow$, TrOCR-Base & 3.42 & -- & -- \\
+IAM CER (\%) $\downarrow$, Small, CPU, 200 lines, beam=1 & -- & 6.65 & 20.04 \\
+IAM ms/line $\downarrow$, CPU & -- & 205.2 & 99.1 \\
+Model size (MB) $\downarrow$ & -- & 235 & 108 \\
+Plate accuracy (\%) $\uparrow$, clean & not reported & 99.60 & 99.10 \\
+Plate CER (\%) $\downarrow$, clean & not reported & 0.05 & 0.12 \\
+Plate accuracy (\%) $\uparrow$, degraded mean & not reported & 71.14 & 79.14 \\
+Robustness drop (points) $\downarrow$ & not reported & 28.46 & 19.96 \\
+CPU ms/plate $\downarrow$ (INT8 in parentheses) & not reported & 284.4 & 276.9 (127.6) \\
+GPU ms/plate $\downarrow$ & not reported & 42.9 & 51.9 \\
+Trainable parameters (M) $\downarrow$ & not reported & 61.60 & 0.52 \\
+\bottomrule
+\end{tabular}

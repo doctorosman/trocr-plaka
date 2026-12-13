@@ -34,15 +34,15 @@
             country={Türkiye}}
 
 \begin{abstract}
-Otopark yönetimi, elektronik denetleme ve köprü-otoyol geçişleri gibi akıllı şehir hizmetleri, Otomatik Plaka Tanıma (OPT) sistemlerine dayanır. Bu sistemlerde darboğaz karakter tanıma aşamasıdır. Bu çalışmada önceden eğitilmiş Transformer tabanlı OCR modeli TrOCR temel alınmış ve Türk plakalarına uyarlanmıştır. Önce makaledeki sonuçlar kamuya açık ağırlıklarla IAM el yazısı test setinde yeniden üretilmiştir: TrOCR-Small için \IAMSmallOurs\% CER (makale: 4,22\%), TrOCR-Base için \IAMBaseOurs\% CER (makale: 3,42\%) elde edilmiştir. Ardından TrOCR-Plaka geliştirilmiştir. Bu model beş bileşenden oluşur: plaka alfabesine özgü karakter düzeyinde sözlük, en-boy oranını koruyan girdi, bozulma farkındalıklı veri artırma, LoRA ile parametre-verimli ince ayar ve Türk plaka formatına kısıtlı ışın araması. Modeller, eğitimde görülmeyen yazı tipleri ve plaka metinleriyle üretilmiş sentetik bir test setinde ve bu setin beş bozulmuş eşli alt kümesinde karşılaştırılmıştır. TrOCR-Plaka, temiz sette plaka doğruluğunu \BaseClean\%'den \FullClean\%'ye, bozulmuş alt kümelerin ortalamasında ise \BaseDeg\%'den \FullDeg\%'ye taşımıştır. Bu sırada eğitilen parametre sayısı \TrainBase{}M'den \TrainFull{}M'ye inmiştir. INT8 nicemleme CPU gecikmesini \SpeedUp{} kat azaltmıştır. Yöntem, YOLO ya da OpenCV ile plaka tespiti, çoklu kare oylama ve KVKK uyumlu özet kaydı içeren çalışan bir Gradio prototipine dönüştürülmüştür. Kod ve sentetik veri üreticisi açık kaynaktır.
+Otopark yönetimi, elektronik denetleme ve köprü-otoyol geçişleri gibi akıllı şehir hizmetleri, Otomatik Plaka Tanıma (OPT) sistemlerine dayanır. Bu sistemlerde darboğaz karakter tanıma aşamasıdır. Bu çalışmada önceden eğitilmiş Transformer tabanlı OCR modeli TrOCR, Türk plakalarına uyarlanmıştır. Önce makale sonucu kamuya açık ağırlıklarla IAM el yazısı test setinde yeniden üretilmiş ve TrOCR-Small için \IAMSmallOurs\% CER elde edilmiştir (makale: 4,22\%). Ardından karakter düzeyinde plaka sözlüğü, en-boy oranını koruyan girdi, bozulma farkındalıklı veri artırma, LoRA ve Türk plaka formatına kısıtlı ışın araması bileşenleri adım adım eklenmiştir. Değerlendirme, eğitimde görülmeyen yazı tipleriyle üretilmiş sentetik bir test setinde ve bu setin beş bozulmuş eşli alt kümesinde yapılmıştır. Temiz sette tüm yapılandırmalar \%99--100 doğrulukla tavana ulaşmıştır. Bozulmuş alt kümelerde ise bozulma artırması ortalama doğruluğu \%71,1'den \%91,2'ye çıkarmıştır. LoRA'lı son model (TrOCR-Plaka) yalnızca 0,52M parametre eğitip bozulmuş ortalamada \FullDeg\% doğruluğa ulaşmıştır ($p<0{,}001$). Bu sonuç, parametre verimliliği ile dayanıklılık arasında bir ödünleşim olduğunu göstermektedir. INT8 nicemleme CPU'da \SpeedUp{} kat hızlanma sağlamış, ancak belirgin doğruluk kaybına yol açmıştır. Yöntem; plaka tespiti, çoklu kare oylama ve KVKK uyumlu özet kaydı içeren çalışan bir Gradio prototipine dönüştürülmüştür.
 \end{abstract}
 
 \begin{highlights}
 \item TrOCR, karakter düzeyinde sözlük ve format kısıtlı kod çözme ile Türk plakalarına uyarlandı.
-\item Makale sonuçları IAM test setinde kamuya açık ağırlıklarla yeniden üretildi.
-\item Bozulma farkındalıklı eğitim, bulanık, gece ve düşük çözünürlüklü plakalarda dayanıklılığı ölçülebilir biçimde etkiledi.
-\item LoRA ve INT8 nicemleme ile model, CPU'da çalışan hafif bir prototipe dönüştürüldü.
-\item Sentetik Türk plakası üreticisi ve tüm kod açık kaynak olarak paylaşıldı.
+\item Bozulma farkındalıklı veri artırma, bozulmuş plakalarda doğruluğu \%71'den \%91'e çıkardı.
+\item LoRA, eğitilen parametreyi 120 kat azalttı, ancak kısa eğitimde dayanıklılık kazancının bir kısmını geri aldı.
+\item Temiz sentetik plakalarda tüm modeller tavana ulaştı; fark yalnızca bozulmalar altında ortaya çıktı.
+\item Kod, sentetik plaka üreticisi ve çalışan prototip açık kaynak olarak paylaşıldı.
 \end{highlights}
 
 \begin{keyword}
@@ -132,9 +132,9 @@ Prototip Gradio ile geliştirilmiştir ve Şekil~\ref{fig:akis}'teki akışı iz
 %% ===================================================================
 \section{Deneysel düzen}\label{sec:deney}
 
-\paragraph{Yeniden üretim} Kamuya açık \texttt{trocr-small-handwritten} ve \texttt{trocr-base-handwritten} ağırlıkları, IAM~\cite{marti2002iam} satır düzeyi test bölümünde (\IAMN{} satır) değerlendirilmiştir. Işın genişliği \IAMBeams{}, ölçüt ise büyük-küçük harf duyarlı CER'dir. Kısıtlı süre nedeniyle tam ön eğitim tekrarlanmamış; SROIE ve sahne metni setleri gelecek çalışmaya bırakılmıştır.
+\paragraph{Yeniden üretim} Kamuya açık \texttt{trocr-small-handwritten} ağırlıkları, IAM~\cite{marti2002iam} satır düzeyi test bölümünde (\IAMN{} satır) değerlendirilmiştir. Işın genişliği \IAMBeams{} (makalede 10), çıkarım fp16 ve ölçüt büyük-küçük harf duyarlı CER'dir. Süre kısıtı nedeniyle TrOCR-Base ve tam ön eğitim tekrarlanmamış; SROIE ve sahne metni setleri gelecek çalışmaya bırakılmıştır. Hafifletilmiş sürüm için aynı model CPU'da 200 satırlık alt kümede FP32 ve INT8 olarak, ışın genişliği 1 ile ölçülmüştür.
 
-\paragraph{Plaka deneyleri} Eğitim, \texttt{trocr-small-printed} (yaklaşık 62M parametre) ile 20.000 sentetik görüntü üzerinde yapılmıştır. Her yapılandırma \Steps{} adım, toplu iş 32, AdamW (tam ince ayarda $5\times10^{-5}$, LoRA'da $5\times10^{-4}$), \%10 doğrusal ısınma ve fp16 ile eğitilmiştir. Test seti 1.000 temiz görüntüden ve aynı plakaların beş bozulmuş sürümünden oluşur: bulanık, düşük çözünürlüklü, gece, eğik ve JPEG. Toplam 6.000 görüntüde ışın genişliği 5'tir.
+\paragraph{Plaka deneyleri} Eğitim, \texttt{trocr-small-printed} (yaklaşık 62M parametre) ile 8.000 sentetik görüntü üzerinde yapılmıştır. Her yapılandırma \Steps{} adım, toplu iş 32, AdamW (tam ince ayarda $5\times10^{-5}$, LoRA'da $5\times10^{-4}$), \%10 doğrusal ısınma ve fp16 ile eğitilmiştir. Test seti 1.000 temiz görüntüden ve aynı plakaların beş bozulmuş sürümünden oluşur: bulanık, düşük çözünürlüklü, gece, eğik ve JPEG. Toplam 6.000 görüntüde ışın genişliği 5'tir.
 
 \paragraph{Ölçütler ve istatistik} Plaka düzeyinde tam eşleşme doğruluğu, karakter hata oranı (CER: Levenshtein uzaklığı / toplam karakter), bozulmuş alt kümelerin ortalama doğruluğu, dayanıklılık düşüşü (temiz $-$ bozulmuş ortalaması), ms/plaka (toplu iş 1), eğitilen parametre sayısı ve model boyutu raporlanmıştır. Model farkları plaka düzeyinde süreklilik düzeltmeli McNemar testiyle, doğruluklar 1.000 tekrarlı önyükleme güven aralıklarıyla sınanmıştır. Ana karşılaştırma \NSeeds{} tohumla yürütülmüştür.
 
@@ -142,9 +142,9 @@ Prototip Gradio ile geliştirilmiştir ve Şekil~\ref{fig:akis}'teki akışı iz
 \section{Bulgular}\label{sec:bulgular}
 
 \subsection{Karşılaştırma}
-Tablo~\ref{tab:karsilastirma}, makalenin sonucunu, bizim tekrarımızı ve geliştirilmiş yöntemi aynı ölçütlerle verir. IAM'de TrOCR-Small için \IAMSmallOurs\% (fark \IAMSmallDiff{} puan), TrOCR-Base için \IAMBaseOurs\% (fark \IAMBaseDiff{} puan) CER elde edilmiştir. Farklar; kullanılan IAM bölmesinin makaledekinden farklı olabilmesi, fp16 çıkarım ve metin normalizasyonundaki ayrıntılarla açıklanabilir. INT8 nicemleme, model boyutunu \IAMIntSizeFP{} MB'tan \IAMIntSizeEight{} MB'a indirmiş ve CPU'da \IAMIntSpeedup{} kat hızlanma sağlamıştır. Aynı alt kümede CER \IAMIntFP\%'den \IAMIntEight\%'ye değişmiştir.
+Tablo~\ref{tab:karsilastirma}, makalenin sonucunu, bizim tekrarımızı ve geliştirilmiş yöntemi aynı ölçütlerle verir. IAM'de TrOCR-Small için \IAMSmallOurs\% CER elde edilmiştir (makaleden fark \IAMSmallDiff{} puan). Farkın başlıca nedenleri şunlardır: daha dar ışın (4'e karşı 10), fp16 çıkarım, kullanılan IAM bölmesinin makaledekinden farklı olabilmesi ve metin normalizasyonu. INT8 nicemleme model boyutunu \IAMIntSizeFP{} MB'tan \IAMIntSizeEight{} MB'a indirmiş ve CPU'da \IAMIntSpeedup{} kat hızlanma sağlamıştır. Ancak CER \IAMIntFP\%'den \IAMIntEight\%'ye yükselmiştir. Bu, dinamik nicemlemenin el yazısı gibi ince ayrıntılı görevlerde kalibrasyonsuz uygulanmasının maliyetini göstermektedir.
 
-Plaka görevinde TrOCR-Plaka temiz sette \FullClean\% doğruluk elde etmiştir. Bu değer temel modele göre \GainClean{} puanlık bir farktır (McNemar $p$ = \McNemarCleanP). Bozulmuş alt kümelerin ortalamasında doğruluk \BaseDeg\%'den \FullDeg\%'ye değişmiştir (\GainDeg{} puan, $p$ = \McNemarDegP). Bu sonuçlar Şekil~\ref{fig:karsilastirma}'da da görülmektedir.
+Plaka görevinde temiz sette tüm modeller tavana ulaşmıştır: temel model \BaseClean\%, TrOCR-Plaka \FullClean\% (fark \GainClean{} puan, McNemar $p$ = \McNemarCleanP, anlamlı değil). Bozulmuş alt kümelerin ortalamasında ise doğruluk \BaseDeg\%'den \FullDeg\%'ye yükselmiştir (\GainDeg{} puan, $p$ = \McNemarDegP). Bu iyileşme, temel modelin 61,6M parametresine karşılık yalnızca 0,52M parametre eğitilerek sağlanmıştır (Şekil~\ref{fig:karsilastirma}).
 
 \begin{table}[t]
 \centering
@@ -161,7 +161,15 @@ Plaka görevinde TrOCR-Plaka temiz sette \FullClean\% doğruluk elde etmiştir. 
 \end{figure}
 
 \subsection{Ablation}
-Tablo~\ref{tab:ablation} ve Şekil~\ref{fig:ablation}, bileşenlerin sırayla eklenmesinin etkisini gösterir. Temiz sette doğruluk değişimleri şöyledir: karakter sözlüğü \CharGain{} puan, en-boy koruma \PadGain{} puan, bozulma artırma \AugGain{} puan, LoRA \LoraDelta{} puan ve format kısıtlı kod çözme \ConstrGain{} puan. Bozulma artırmanın bozulmuş alt kümelerdeki katkısı \AugGainDeg{} puandır. LoRA, eğitilen parametre sayısını \TrainBase{}M'den \TrainFull{}M'ye düşürmüştür. Eğitim kaybı ve doğrulama doğruluğu eğrileri Şekil~\ref{fig:egriler}'de verilmiştir.
+Tablo~\ref{tab:ablation} ve Şekil~\ref{fig:ablation}, bileşenlerin sırayla eklenmesinin etkisini gösterir. Temiz sette değişimler $\pm$0,5 puanın altında kalmıştır; bu nedenle bileşenlerin etkisi bozulmuş alt kümeler üzerinden değerlendirilmelidir. Bozulmuş ortalamada sonuçlar şöyledir:
+\begin{itemize}
+\item \textbf{Karakter sözlüğü (A1):} $-$2,4 puan. Model boyutunu ise 61,6M'den 28,8M parametreye indirmiştir; 64 bin satırlık gömme ve çıktı katmanları kaldırılmıştır.
+\item \textbf{En-boy koruma (A2):} $-$7,4 puan. Özellikle eğik (44,8 $\rightarrow$ 8,1) ve düşük çözünürlüklü görüntülerde düşüş görülmüştür. Doldurma, plakayı $384\times384$ tuvalin yaklaşık beşte birine sıkıştırarak etkin çözünürlüğü azaltmakta; eğik görüntülerde ise plakanın dikey kapsamı büyük ölçüde kaybolmaktadır.
+\item \textbf{Bozulma artırması (A3):} +29,8 puan ile açık ara en büyük katkı. Gece doğruluğunu 26,9'dan 83,4'e, eğik görüntü doğruluğunu 8,1'den 75,5'e çıkarmış ve bozulmuş ortalamada en iyi sonuca (\%91,2) ulaşmıştır.
+\item \textbf{LoRA (A4):} $-$12,6 puan. Eğitilen parametreyi 28,8M'den 0,52M'ye (yaklaşık 55 kat) indirmiştir. Ancak 800 adımlık kısa eğitimde, düşük kapasiteli adaptörler gece ve eğik görüntülere tam uyum sağlayamamıştır.
+\item \textbf{Format kısıtı (A5):} +0,6 puan. Küçük ancak eğitim gerektirmeyen bir katkıdır.
+\end{itemize}
+Eğitim kaybı ve doğrulama doğruluğu eğrileri Şekil~\ref{fig:egriler}'de verilmiştir.
 
 \begin{table}[t]
 \centering
@@ -186,7 +194,7 @@ Tablo~\ref{tab:ablation} ve Şekil~\ref{fig:ablation}, bileşenlerin sırayla ek
 \end{figure}
 
 \subsection{Bozulmalara dayanıklılık}
-Tablo~\ref{tab:dayaniklilik} ve Şekil~\ref{fig:dayaniklilik}, bozulma türlerine göre doğruluğu verir. Temizden bozulmuşa doğruluk düşüşü temel modelde \BaseDrop{} puan, TrOCR-Plaka'da \FullDrop{} puandır. Bu, göreli olarak \DropRed\% değişime karşılık gelir.
+Tablo~\ref{tab:dayaniklilik} ve Şekil~\ref{fig:dayaniklilik}, bozulma türlerine göre doğruluğu verir. JPEG sıkıştırma ve bulanıklık tüm modeller için kolaydır (\%94'ün üzeri). Temel modeli asıl zorlayanlar gece (\%18,0) ve eğik bakış (\%45,4) koşullarıdır. Temizden bozulmuşa doğruluk düşüşü temel modelde \BaseDrop{} puan, TrOCR-Plaka'da \FullDrop{} puandır; bu, göreli \DropRed\% azalma demektir. Tam ince ayarlı A3 yapılandırmasında ise düşüş yalnızca 8,2 puandır.
 
 \begin{table}[t]
 \centering
@@ -203,7 +211,7 @@ Tablo~\ref{tab:dayaniklilik} ve Şekil~\ref{fig:dayaniklilik}, bozulma türlerin
 \end{figure}
 
 \subsection{Hız ve uç cihaz}
-Toplu iş boyutu 1 ile CPU gecikmesi temel modelde \BaseCPU{} ms/plaka, TrOCR-Plaka'da \FullCPU{} ms/plaka, INT8 TrOCR-Plaka'da \IntEightCPU{} ms/plakadır (Şekil~\ref{fig:hiz}). Karakter sözlüğü, plaka başına üretilen belirteç sayısını ve çıktı katmanının boyutunu küçülttüğü için kod çözmeyi de hızlandırır. INT8 sürüm, aynı alt kümelerde FP32'ye göre \IntEightLoss{} puan doğruluk farkıyla \SpeedUp{} kat hızlanmıştır.
+Toplu iş boyutu 1 ile CPU gecikmesi temel modelde \BaseCPU{} ms/plaka, TrOCR-Plaka'da \FullCPU{} ms/plaka, INT8 TrOCR-Plaka'da ise \IntEightCPU{} ms/plakadır (Şekil~\ref{fig:hiz}). Karakter sözlüğü model boyutunu yarıya indirmiş, ancak gecikmeye etkisi sınırlı kalmıştır; gecikmeye asıl katkıyı kodlayıcı yapmaktadır. GPU'da format kısıtı, Python tarafında çalışan önek denetimi nedeniyle küçük bir ek yük getirmiştir (42,9'a karşı 51,9 ms). INT8 sürüm CPU'da \SpeedUp{} kat hızlanmış, ancak aynı alt kümelerde FP32'ye göre ortalama \IntEightLoss{} puan doğruluk kaybetmiştir. Bu nedenle INT8 modeli doğrudan kullanmak yerine, statik nicemleme ya da nicemleme farkındalıklı eğitim tercih edilmelidir.
 
 \begin{figure}[t]
 \centering
@@ -226,17 +234,25 @@ Toplu iş boyutu 1 ile CPU gecikmesi temel modelde \BaseCPU{} ms/plaka, TrOCR-Pl
 %% ===================================================================
 \section{Tartışma}\label{sec:tartisma}
 
-\paragraph{Hipotezler} Proje önerisindeki hipotezlerin durumu şöyledir. H1 (temiz sette $\geq$3 puan artış): \HOneTR. H2 (bozulma kaynaklı düşüşte göreli $\geq$\%30 azalma): \HTwoTR. H3 (sentetik ön eğitimin sınırlı gerçek veriyle katkısı): \HThreeTR; gerçek Türk plakası verisi gerektirdiği için bu aşamada sınanamamıştır. H4 (INT8 ile $\leq$1 puan kayıp ve $\geq$2 kat hız): \HFourTR.
+\paragraph{Hipotezler} Proje önerisindeki hipotezlerin durumu şöyledir:
+\begin{itemize}
+\item \textbf{H1} (temiz sette $\geq$3 puan artış): \HOneTR. Temel model temiz sentetik sette zaten \%99,6'ya ulaştığı için tavan etkisi oluşmuştur.
+\item \textbf{H2} (bozulma kaynaklı düşüşte göreli $\geq$\%30 azalma): TrOCR-Plaka için \%\DropRed{} ile eşiğin hemen altında kalmıştır (\HTwoTR). Tam ince ayarlı A3 yapılandırması ise düşüşü 28,5'ten 8,2 puana indirerek (\%71 azalma) hipotezi açıkça karşılamaktadır.
+\item \textbf{H3} (sentetik ön eğitimin sınırlı gerçek veriyle katkısı): \HThreeTR. Gerçek ve etiketli Türk plakası verisi gerektirmektedir.
+\item \textbf{H4} (INT8 ile $\leq$1 puan kayıp ve $\geq$2 kat hız): \HFourTR. Hız koşulu sağlanmış, doğruluk koşulu sağlanamamıştır.
+\end{itemize}
 
-\paragraph{Yorum} Karakter düzeyinde sözlük, plakadaki her karakteri tek bir belirteçle temsil eder ve BPE'nin dilsel önbilgisini devre dışı bırakır. Format kısıtı ise geçersiz dizileri arama uzayından çıkarır. Bu iki bileşen plaka metninin anlamsal bağlam taşımaması ile doğrudan ilişkilidir. Bozulma artırmanın katkısının bozulmuş alt kümelerde belirginleşmesi beklenen bir sonuçtur. Ancak test bozulmaları eğitim artırmasıyla aynı aileden olduğundan, bu kazanımın gerçek saha bozulmalarına ne ölçüde aktarılacağı ayrıca sınanmalıdır.
+\paragraph{Yorum} Sonuçlar üç noktada öneriden ayrılmaktadır. (i) Sentetik temiz plakalar, önceden eğitilmiş TrOCR için zaten kolaydır. Bu nedenle sözlük ve girdi değişikliklerinin etkisi ancak zor koşullarda görülebilmiştir. (ii) En-boy koruma, beklenenin aksine zararlı olmuştur. Bunun nedeni, plakanın kare tuvalde küçük kalmasıdır. Plakayı iki satıra bölüp kare tuvali dolduran bir yerleşim bu sorunu giderebilir. (iii) Dayanıklılığın ana kaynağı mimari değişiklikler değil, eğitim verisinin çeşitliliğidir. LoRA ise bu kazancı korumak için daha uzun eğitime ya da daha yüksek ranka ihtiyaç duymaktadır. Uygulama açısından iki seçenek öne çıkmaktadır: en yüksek dayanıklılık için tam ince ayarlı A3, sınırlı kaynakla hızlı uyarlama için TrOCR-Plaka (A5).
 
-\paragraph{Sınırlılıklar} (i) Plaka sonuçları sentetik veriden elde edilmiştir; test seti farklı yazı tipleri ve metinler içerse de gerçek görüntülerin çeşitliliğini tam yansıtmaz. (ii) Yeniden üretim yalnızca IAM ile sınırlıdır. (iii) Plaka sözdizimini kısıtlamak, ileride çıkacak yeni plaka biçimlerinde başarımı düşürebilir~\cite{meyer2025relaxed}. Bu nedenle kısıt çıkarım sırasında açılıp kapatılabilecek biçimde tasarlanmıştır. (iv) Ablation tek tohumla yürütülmüştür.
+\paragraph{Nitel saha denemesi} Prototip, telefonla çekilmiş birkaç gerçek araç fotoğrafıyla denenmiştir. Fotoğrafın tamamı verildiğinde, OpenCV tabanlı yedek tespitçi plakayı çoğu zaman bulamamıştır. Plaka bölgesi kırpılarak verildiğinde ise model, yalnızca sentetik veriyle eğitilmiş olmasına rağmen plakaları büyük ölçüde doğru okumuştur. Bu gözlem, sistemin zayıf halkasının tespit aşaması olduğunu ve Türk plakalarıyla eğitilmiş bir YOLO tespitçisinin öncelikli olduğunu göstermektedir.
+
+\paragraph{Sınırlılıklar} (i) Plaka sonuçları sentetik veriden elde edilmiştir; test bozulmaları eğitim artırmasıyla aynı ailedendir. (ii) Zaman kısıtı nedeniyle eğitim 8.000 görüntü ve 800 adımla sınırlı tutulmuş, ablation tek tohumla yürütülmüştür. LoRA ve en-boy koruma sonuçları daha uzun eğitimde değişebilir. (iii) Yeniden üretim yalnızca IAM ve TrOCR-Small ile, makaleden daha dar ışınla yapılmıştır. (iv) Plaka sözdizimini kısıtlamak, ileride çıkacak yeni plaka biçimlerinde başarımı düşürebilir~\cite{meyer2025relaxed}; bu nedenle kısıt çıkarımda açılıp kapatılabilir. (v) Gerçek fotoğraf denemesi nicel değil, niteldir.
 
 \paragraph{Etik} Plaka bilgisi KVKK kapsamında kişisel veri sayılabilir. Bu çalışmada eğitim ve test için yalnızca sentetik veri kullanılmış, prototip ise gizlilik ilkesiyle tasarlanmıştır.
 
 %% ===================================================================
 \section{Sonuç}\label{sec:sonuc}
-Bu çalışmada TrOCR'ın IAM sonuçları kamuya açık ağırlıklarla yeniden üretilmiş ve model Türk plakalarına uyarlanmıştır. TrOCR-Plaka; karakter düzeyinde sözlük, en-boy koruma, bozulma artırma, LoRA ve format kısıtlı kod çözme bileşenlerini bir araya getirir. Model sentetik test setinde temel TrOCR'a göre temiz sette \GainClean{} puan, bozulmuş alt kümelerde \GainDeg{} puan fark elde etmiştir. Bu sonuç, çok daha az parametre eğitilerek ve CPU'da çalışabilen bir prototiple sağlanmıştır. Sonraki adımlar şunlardır: gerçek Türk plakası verisiyle ve veri setleri arası protokolle doğrulama~\cite{laroca2022cross}, H3'ün sınanması, süper çözünürlük modülünün eklenmesi ve Raspberry Pi üzerinde ONNX çıkarımı.
+Bu çalışmada TrOCR'ın IAM sonucu kamuya açık ağırlıklarla yeniden üretilmiş ve model Türk plakalarına uyarlanmıştır. Adım adım ablation, temiz sentetik plakalarda tüm yapılandırmaların tavana ulaştığını göstermiştir. Bozulmalar altındaki farkın ise büyük ölçüde bozulma farkındalıklı veri artırmasından geldiği görülmüştür: bozulmuş ortalama \%71,1'den \%91,2'ye çıkmıştır. Son model TrOCR-Plaka, yalnızca 0,52M parametre eğitip temel modele göre bozulmuş ortalamada \GainDeg{} puanlık, istatistiksel olarak anlamlı bir iyileşme sağlamıştır. Model, CPU'da da çalışabilen bir prototip olarak sunulmuştur. Sonraki adımlar şunlardır: Türk plakalarıyla eğitilmiş bir YOLO tespitçisi, gerçek veriyle ince ayar ve veri setleri arası doğrulama~\cite{laroca2022cross}, iki satırlı yerleşimle en-boy sorununun giderilmesi, daha uzun LoRA eğitimi ve kalibrasyonlu INT8 nicemleme.
 
 %% ===================================================================
 \section*{CRediT yazar katkı beyanı}

@@ -1,0 +1,14 @@
+\scriptsize
+\begin{tabular}{lp{3.8cm}cccccccc}
+\toprule
+\textbf{\#} & \textbf{Yapılandırma} & \textbf{Doğr. temiz} & \textbf{CER} & \textbf{Doğr. bozulmuş} & \textbf{Düşüş} & \textbf{$\Delta$ temiz} & \textbf{$\Delta$ bozulmuş} & \textbf{Eğit. par. (M)} & \textbf{Süre (dk)} \\
+\midrule
+A0 & Temel TrOCR (makale yöntemi: BPE, 384$\times$384 germe, tam ince ayar) & 99.60 & 0.05 & 71.14 & 28.46 & -- & -- & 61.60 & 5.0 \\
+A1 & + karakter düzeyinde plaka sözlüğü & 100.00 & 0.00 & 68.70 & 31.30 & +0.40 & -2.44 & 28.83 & 3.8 \\
+A2 & + en-boy oranını koruyan girdi & 99.70 & 0.04 & 61.34 & 38.36 & -0.30 & -7.36 & 28.83 & 3.5 \\
+A3 & + bozulma farkındalıklı veri artırma & 99.40 & 0.08 & 91.18 & 8.22 & -0.30 & +29.84 & 28.83 & 3.5 \\
+A4 & + LoRA (tam ince ayar yerine) & 99.00 & 0.13 & 78.56 & 20.44 & -0.40 & -12.62 & 0.52 & 3.5 \\
+A5 & + format kısıtlı kod çözme (TrOCR-Plaka) & 99.10 & 0.12 & 79.14 & 19.96 & +0.10 & +0.58 & 0.52 & 3.5 \\
+A6 & + INT8 nicemleme (CPU, uç cihaz)* & 84.67 & -- & 64.40 & -- & -14.00 & -15.67 & 0.52 & 3.5 \\
+\bottomrule
+\end{tabular}

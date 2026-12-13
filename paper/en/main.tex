@@ -34,15 +34,15 @@
             country={Türkiye}}
 
 \begin{abstract}
-Smart-city services such as parking management, electronic traffic enforcement and toll collection rely on Automatic License Plate Recognition (ALPR), whose bottleneck is the character recognition stage. This work adapts TrOCR, a pre-trained Transformer-based OCR model, to Turkish license plates. We first reproduce the paper's results with the public checkpoints on the IAM handwriting test set, obtaining a CER of \IAMSmallOurs\% for TrOCR-Small (paper: 4.22\%) and \IAMBaseOurs\% for TrOCR-Base (paper: 3.42\%). We then propose TrOCR-Plate, which combines five components: a character-level vocabulary specific to the plate alphabet, aspect-ratio-preserving input, degradation-aware data augmentation, parameter-efficient fine-tuning with LoRA, and beam search constrained to the Turkish plate format. Models are compared on a synthetic test set rendered with fonts and plate strings unseen during training, and on five paired degraded subsets of it. TrOCR-Plate changes plate-level accuracy from \BaseClean\% to \FullClean\% on clean images and from \BaseDeg\% to \FullDeg\% on the average of the degraded subsets, while the number of trainable parameters drops from \TrainBase{}M to \TrainFull{}M. INT8 quantization reduces CPU latency by a factor of \SpeedUp. The method is delivered as a working Gradio prototype. The prototype detects plates with YOLO or an OpenCV fallback, applies multi-frame voting and logs only privacy-preserving hashes in line with the Turkish data protection law (KVKK). The code and the synthetic data generator are open source.
+Smart-city services such as parking management, electronic traffic enforcement and toll collection rely on Automatic License Plate Recognition (ALPR), whose bottleneck is the character recognition stage. This work adapts TrOCR, a pre-trained Transformer-based OCR model, to Turkish license plates. We first reproduce the paper's result with the public checkpoint on the IAM handwriting test set and obtain a CER of \IAMSmallOurs\% for TrOCR-Small (paper: 4.22\%). We then add, step by step, a character-level plate vocabulary, aspect-ratio-preserving input, degradation-aware augmentation, LoRA and beam search constrained to the Turkish plate format. Evaluation uses a synthetic test set rendered with fonts unseen during training and five paired degraded subsets of it. On clean plates, all configurations reach a ceiling of 99--100\% accuracy. On the degraded subsets, degradation-aware augmentation raises mean accuracy from 71.1\% to 91.2\%. The final LoRA model (TrOCR-Plate) trains only 0.52M parameters and reaches \FullDeg\% degraded mean accuracy ($p<0.001$ against the baseline), which reveals a trade-off between parameter efficiency and robustness. INT8 quantization yields a \SpeedUp$\times$ CPU speed-up but a noticeable accuracy loss. The method is delivered as a working Gradio prototype with plate detection, multi-frame voting and privacy-preserving (KVKK-compliant) hash logging.
 \end{abstract}
 
 \begin{highlights}
 \item TrOCR is adapted to Turkish plates with a character vocabulary and format-constrained decoding.
-\item The paper's IAM results are reproduced with the public checkpoints.
-\item Degradation-aware training measurably affects robustness on blurred, night and low-resolution plates.
-\item LoRA and INT8 quantization turn the model into a lightweight prototype that runs on a CPU.
-\item The synthetic Turkish plate generator and all code are released as open source.
+\item Degradation-aware augmentation raises accuracy on degraded plates from 71\% to 91\%.
+\item LoRA cuts trainable parameters about 120-fold but gives back part of the robustness gain under short training.
+\item All models saturate on clean synthetic plates; differences emerge only under degradation.
+\item Code, the synthetic plate generator and a working prototype are released as open source.
 \end{highlights}
 
 \begin{keyword}
@@ -132,9 +132,9 @@ The prototype is built with Gradio and follows the pipeline in Fig.~\ref{fig:pip
 %% ===================================================================
 \section{Experimental setup}\label{sec:setup}
 
-\paragraph{Reproduction} The public \texttt{trocr-small-handwritten} and \texttt{trocr-base-handwritten} checkpoints are evaluated on the IAM~\cite{marti2002iam} line-level test split (\IAMN{} lines) with beam size \IAMBeams{}, using case-sensitive CER. Due to the limited time, full pre-training was not repeated, and SROIE and the scene-text benchmarks are left for future work.
+\paragraph{Reproduction} The public \texttt{trocr-small-handwritten} checkpoint is evaluated on the IAM~\cite{marti2002iam} line-level test split (\IAMN{} lines) with beam size \IAMBeams{} (10 in the paper), fp16 inference and case-sensitive CER. Due to time constraints, TrOCR-Base and full pre-training were not repeated, and SROIE and the scene-text benchmarks are left for future work. For the lightweight version, the same model is measured in FP32 and INT8 on the CPU on a 200-line subset with beam size 1.
 
-\paragraph{Plate experiments} We train \texttt{trocr-small-printed} (about 62M parameters) on 20,000 synthetic images. Each configuration is trained for \Steps{} steps with batch size 32, AdamW ($5\times10^{-5}$ for full fine-tuning, $5\times10^{-4}$ for LoRA), 10\% linear warm-up and fp16. The test set contains 1,000 clean images and five degraded versions of the same plates: blur, low resolution, night, oblique and JPEG. This gives 6,000 images in total, decoded with beam size 5.
+\paragraph{Plate experiments} We train \texttt{trocr-small-printed} (about 62M parameters) on 8,000 synthetic images. Each configuration is trained for \Steps{} steps with batch size 32, AdamW ($5\times10^{-5}$ for full fine-tuning, $5\times10^{-4}$ for LoRA), 10\% linear warm-up and fp16. The test set contains 1,000 clean images and five degraded versions of the same plates: blur, low resolution, night, oblique and JPEG. This gives 6,000 images in total, decoded with beam size 5.
 
 \paragraph{Metrics and statistics} We report plate-level exact-match accuracy, character error rate (CER: Levenshtein distance divided by the number of characters), mean accuracy over the degraded subsets, the robustness drop (clean minus degraded mean), latency in ms per plate (batch size 1), the number of trainable parameters and model size. Differences between models are tested at plate level with McNemar's test with continuity correction, and accuracies are given 1,000-sample bootstrap confidence intervals. The main comparison uses \NSeeds{} seed(s).
 
@@ -142,9 +142,9 @@ The prototype is built with Gradio and follows the pipeline in Fig.~\ref{fig:pip
 \section{Results}\label{sec:results}
 
 \subsection{Comparison}
-Table~\ref{tab:comparison} reports the paper's result, our reproduction and the improved method with the same metrics. On IAM, we obtain a CER of \IAMSmallOurs\% for TrOCR-Small (difference \IAMSmallDiff{} points) and \IAMBaseOurs\% for TrOCR-Base (difference \IAMBaseDiff{} points). The gaps can be explained by a possibly different IAM split, fp16 inference and details of text normalization. INT8 quantization reduces the model size from \IAMIntSizeFP{} MB to \IAMIntSizeEight{} MB and speeds up CPU inference by \IAMIntSpeedup{}$\times$, while CER on the same subset changes from \IAMIntFP\% to \IAMIntEight\%.
+Table~\ref{tab:comparison} reports the paper's result, our reproduction and the improved method with the same metrics. On IAM, we obtain a CER of \IAMSmallOurs\% for TrOCR-Small (\IAMSmallDiff{} points above the paper). The main reasons are a narrower beam (4 vs.\ 10), fp16 inference, a possibly different IAM split and text normalization. INT8 quantization reduces the model size from \IAMIntSizeFP{} MB to \IAMIntSizeEight{} MB and speeds up CPU inference by \IAMIntSpeedup$\times$, but CER rises from \IAMIntFP\% to \IAMIntEight\%. This shows the cost of applying uncalibrated dynamic quantization to a fine-grained task such as handwriting.
 
-On plates, TrOCR-Plate reaches \FullClean\% accuracy on the clean set. This is a difference of \GainClean{} points over the baseline (McNemar $p$ = \McNemarCleanP). On the average of the degraded subsets, accuracy changes from \BaseDeg\% to \FullDeg\% (\GainDeg{} points, $p$ = \McNemarDegP), as also shown in Fig.~\ref{fig:comparison}.
+On plates, all models saturate on the clean set: \BaseClean\% for the baseline and \FullClean\% for TrOCR-Plate (difference \GainClean{} points, McNemar $p$ = \McNemarCleanP, not significant). On the average of the degraded subsets, accuracy rises from \BaseDeg\% to \FullDeg\% (\GainDeg{} points, $p$ = \McNemarDegP). This gain is achieved while training only 0.52M parameters instead of the baseline's 61.6M (Fig.~\ref{fig:comparison}).
 
 \begin{table}[t]
 \centering
@@ -161,7 +161,15 @@ On plates, TrOCR-Plate reaches \FullClean\% accuracy on the clean set. This is a
 \end{figure}
 
 \subsection{Ablation}
-Table~\ref{tab:ablation} and Fig.~\ref{fig:ablation} show the effect of adding the components one by one. On the clean set, accuracy changes by \CharGain{} points with the character vocabulary, \PadGain{} with aspect-ratio preservation, \AugGain{} with degradation augmentation, \LoraDelta{} with LoRA and \ConstrGain{} with format-constrained decoding. The contribution of degradation augmentation on the degraded subsets is \AugGainDeg{} points. LoRA reduces the number of trainable parameters from \TrainBase{}M to \TrainFull{}M. Training loss and validation accuracy curves are shown in Fig.~\ref{fig:curves}.
+Table~\ref{tab:ablation} and Fig.~\ref{fig:ablation} show the effect of adding the components one by one. On the clean set, all changes stay within $\pm$0.5 points, so the components must be judged on the degraded subsets. The changes in degraded mean accuracy are:
+\begin{itemize}
+\item \textbf{Character vocabulary (A1):} $-$2.4 points. It also halves the model from 61.6M to 28.8M parameters by removing the 64k-row embedding and output layers.
+\item \textbf{Aspect-ratio preservation (A2):} $-$7.4 points, mainly on oblique (44.8 $\rightarrow$ 8.1) and low-resolution images. Padding squeezes the plate into about one fifth of the $384\times384$ canvas, which lowers the effective resolution; on oblique views most of the plate's vertical extent is lost.
+\item \textbf{Degradation augmentation (A3):} +29.8 points, by far the largest contribution. Night accuracy rises from 26.9 to 83.4 and oblique accuracy from 8.1 to 75.5, giving the best degraded mean (91.2\%).
+\item \textbf{LoRA (A4):} $-$12.6 points. It reduces trainable parameters from 28.8M to 0.52M (about 55$\times$), but with only 800 steps the low-capacity adapters do not fully adapt to night and oblique images.
+\item \textbf{Format constraint (A5):} +0.6 points, a small but training-free gain.
+\end{itemize}
+Training loss and validation accuracy curves are shown in Fig.~\ref{fig:curves}.
 
 \begin{table}[t]
 \centering
@@ -186,7 +194,7 @@ Table~\ref{tab:ablation} and Fig.~\ref{fig:ablation} show the effect of adding t
 \end{figure}
 
 \subsection{Robustness to degradation}
-Table~\ref{tab:robustness} and Fig.~\ref{fig:robustness} report accuracy per degradation type. The drop from clean to degraded accuracy is \BaseDrop{} points for the baseline and \FullDrop{} points for TrOCR-Plate, a relative change of \DropRed\%.
+Table~\ref{tab:robustness} and Fig.~\ref{fig:robustness} report accuracy per degradation type. JPEG compression and blur are easy for all models (above 94\%). The baseline mainly fails under night (18.0\%) and oblique (45.4\%) conditions. The drop from clean to degraded accuracy is \BaseDrop{} points for the baseline and \FullDrop{} points for TrOCR-Plate, a relative reduction of \DropRed\%. The fully fine-tuned A3 configuration drops by only 8.2 points.
 
 \begin{table}[t]
 \centering
@@ -203,7 +211,7 @@ Table~\ref{tab:robustness} and Fig.~\ref{fig:robustness} report accuracy per deg
 \end{figure}
 
 \subsection{Speed and edge deployment}
-With batch size 1, CPU latency is \BaseCPU{} ms per plate for the baseline, \FullCPU{} ms for TrOCR-Plate and \IntEightCPU{} ms for INT8 TrOCR-Plate (Fig.~\ref{fig:speed}). The character vocabulary also speeds up decoding, because it reduces the number of generated tokens per plate and the size of the output layer. The INT8 version is \SpeedUp$\times$ faster than FP32, with an accuracy difference of \IntEightLoss{} points on the same subsets.
+With batch size 1, CPU latency is \BaseCPU{} ms per plate for the baseline, \FullCPU{} ms for TrOCR-Plate and \IntEightCPU{} ms for INT8 TrOCR-Plate (Fig.~\ref{fig:speed}). The character vocabulary halves the model size but has little effect on latency, which is dominated by the encoder. On the GPU, the format constraint adds a small overhead (51.9 vs.\ 42.9 ms) because the prefix check runs in Python. The INT8 version is \SpeedUp$\times$ faster on the CPU but loses \IntEightLoss{} points of accuracy on average on the same subsets. Static quantization or quantization-aware training should therefore be preferred over using the INT8 model directly.
 
 \begin{figure}[t]
 \centering
@@ -226,17 +234,25 @@ Fig.~\ref{fig:errors} shows TrOCR-Plate's character confusion matrix (substituti
 %% ===================================================================
 \section{Discussion}\label{sec:discussion}
 
-\paragraph{Hypotheses} The status of the hypotheses in the project proposal is as follows. H1 ($\geq$3-point gain on the clean set): \HOneEN. H2 ($\geq$30\% relative reduction of the degradation-induced drop): \HTwoEN. H3 (benefit of synthetic pre-training with limited real data): \HThreeEN; it requires real Turkish plate data and could not be tested at this stage. H4 ($\leq$1-point loss and $\geq$2$\times$ speed-up with INT8): \HFourEN.
+\paragraph{Hypotheses} The status of the hypotheses in the project proposal is as follows:
+\begin{itemize}
+\item \textbf{H1} ($\geq$3-point gain on the clean set): \HOneEN. The baseline already reaches 99.6\% on clean synthetic plates, a ceiling effect.
+\item \textbf{H2} ($\geq$30\% relative reduction of the degradation-induced drop): for TrOCR-Plate the reduction is \DropRed\%, just below the threshold (\HTwoEN). The fully fine-tuned A3 configuration clearly meets the hypothesis by reducing the drop from 28.5 to 8.2 points (71\% reduction).
+\item \textbf{H3} (benefit of synthetic pre-training with limited real data): \HThreeEN. It requires real, labeled Turkish plate data.
+\item \textbf{H4} ($\leq$1-point loss and $\geq$2$\times$ speed-up with INT8): \HFourEN. The speed condition is met, the accuracy condition is not.
+\end{itemize}
 
-\paragraph{Interpretation} The character-level vocabulary represents each plate character with exactly one token and disables the linguistic priors of BPE. The format constraint removes invalid sequences from the search space. Both components relate directly to the absence of semantic context in plate strings. It is expected that the contribution of degradation augmentation shows mainly on the degraded subsets. However, the test degradations come from the same family as the training augmentations, so how far this gain transfers to real-world degradations must be tested separately.
+\paragraph{Interpretation} The results depart from the proposal in three ways. (i) Clean synthetic plates are already easy for pre-trained TrOCR, so the effect of vocabulary and input changes shows only under hard conditions. (ii) Contrary to expectations, aspect-ratio preservation hurts, because the plate stays small on the square canvas; splitting the plate into two rows that fill the canvas could remove this problem. (iii) Robustness comes mainly from training-data diversity rather than architectural changes, and LoRA needs longer training or a higher rank to keep this gain. In practice, two options stand out: fully fine-tuned A3 for maximum robustness, and TrOCR-Plate (A5) for fast adaptation with limited resources.
 
-\paragraph{Limitations} (i) The plate results come from synthetic data. Although the test set uses different fonts and strings, it does not fully reflect the diversity of real images. (ii) Reproduction is limited to IAM. (iii) Constraining the plate syntax may hurt accuracy on future plate formats~\cite{meyer2025relaxed}, so the constraint is designed to be switched on or off at inference. (iv) The ablation uses a single seed.
+\paragraph{Qualitative field test} The prototype was tried on a few real car photos taken with a phone. With the full photo as input, the OpenCV fallback detector often failed to find the plate. When the plate region was cropped, the model, although trained only on synthetic data, read the plates largely correctly. This indicates that detection is the weak link of the system, and that a YOLO detector trained on Turkish plates is the first priority.
+
+\paragraph{Limitations} (i) The plate results come from synthetic data, and the test degradations belong to the same family as the training augmentations. (ii) Due to time constraints, training was limited to 8,000 images and 800 steps, and the ablation uses a single seed; LoRA and aspect-ratio results may change with longer training. (iii) Reproduction covers only IAM and TrOCR-Small, with a narrower beam than the paper. (iv) Constraining the plate syntax may hurt accuracy on future plate formats~\cite{meyer2025relaxed}, so the constraint can be switched off at inference. (v) The real-photo test is qualitative, not quantitative.
 
 \paragraph{Ethics} Plate information may be personal data under KVKK. This work uses only synthetic data for training and testing, and the prototype follows privacy-by-design principles.
 
 %% ===================================================================
 \section{Conclusion}\label{sec:conclusion}
-We reproduced TrOCR's IAM results with the public checkpoints and adapted the model to Turkish license plates. TrOCR-Plate combines a character-level vocabulary, aspect-ratio preservation, degradation augmentation, LoRA and format-constrained decoding. On the synthetic test set, it achieves a difference of \GainClean{} points on clean images and \GainDeg{} points on degraded subsets compared with baseline TrOCR. It does so while training far fewer parameters and running in a CPU-capable prototype. Next steps are validation on real Turkish plates with cross-dataset protocols~\cite{laroca2022cross}, testing H3, adding a super-resolution module and ONNX inference on a Raspberry Pi.
+We reproduced TrOCR's IAM result with the public checkpoint and adapted the model to Turkish license plates. A step-wise ablation showed that all configurations saturate on clean synthetic plates. Under degradation, the difference comes mainly from degradation-aware augmentation, which raises the degraded mean from 71.1\% to 91.2\%. The final model, TrOCR-Plate, trains only 0.52M parameters and achieves a statistically significant \GainDeg{}-point gain over the baseline on degraded plates. It is delivered as a prototype that also runs on a CPU. Next steps are a YOLO detector trained on Turkish plates, fine-tuning and cross-dataset validation on real data~\cite{laroca2022cross}, a two-row layout to address the aspect ratio, longer LoRA training and calibrated INT8 quantization.
 
 %% ===================================================================
 \section*{CRediT authorship contribution statement}
